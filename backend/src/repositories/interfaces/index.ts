@@ -1,1 +1,2 @@
-export * from './IBaseRepository';
+export { IBaseRepository } from './IBaseRepository';
+export { IUserRepository } from './IUserRepository';

@@ -3,7 +3,7 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { connectDB, ENV } from '@/configs';
 import { apiRouter } from '@/routers';
-import { apiRateLimiter, corsMiddleware } from '@/middlewares';
+import { apiRateLimiter, corsMiddleware, errorHandler } from '@/middlewares';
 
 const app = express();
 
@@ -24,5 +24,8 @@ connectDB();
 
 // Mount API Routes
 app.use('/api', apiRouter);
+
+//error handling
+app.use(errorHandler);
 
 export { app };

@@ -1,0 +1,1 @@
+export { IAuthController } from './IAuthController';

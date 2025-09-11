@@ -4,12 +4,21 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug TypeScript",
-      "preLaunchTask": "tsc: build - tsconfig.json",
-      "program": "${workspaceFolder}/src/presentation/express/settings/server.ts",
-      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
-      "sourceMaps": true,
-      "runtimeArgs": ["-r", "ts-node/register"]
+      "name": "Debug Backend (ts-node-dev)",
+      "runtimeExecutable": "ts-node-dev",
+      "args": [
+        "--respawn",
+        "--transpile-only",
+        "--require",
+        "tsconfig-paths/register",
+        "src/index.ts"
+      ],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true
     }
   ]
 }
