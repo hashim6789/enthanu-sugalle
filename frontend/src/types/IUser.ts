@@ -1,10 +1,8 @@
 export interface IUser {
-  _id: string;
+  id: string;
   email: string;
-  name: string;
+  userName: string;
   role: Role;
-  isBlocked: boolean;
-  isVerified: boolean;
 }
 
 export type Role = "admin" | "user";
