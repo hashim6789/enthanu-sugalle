@@ -23,18 +23,8 @@ export class AuthController implements IAuthController {
       throw new AppError(authErrorMessages.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
     }
 
-    setCookie(
-      res,
-      cookieSetting.ACCESS_TOKEN_COOKIE,
-      authResult.accessToken,
-      cookieSetting.ACCESS_TOKEN_EXPIRES_MS,
-    );
-    setCookie(
-      res,
-      cookieSetting.REFRESH_TOKEN_COOKIE,
-      authResult.accessToken,
-      cookieSetting.REFRESH_TOKEN_EXPIRES_MS,
-    );
+    const { accessToken, refreshToken } = authResult;
+    this.setAccessAndRefreshTokensToCookie(res, accessToken, refreshToken);
 
     res.status(HttpStatus.OK).json(authResult.user);
   }
@@ -52,18 +42,47 @@ export class AuthController implements IAuthController {
       throw new AppError(authErrorMessages.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
     }
 
+    const { accessToken, refreshToken } = authResult;
+    this.setAccessAndRefreshTokensToCookie(res, accessToken, refreshToken);
+
+    res.status(HttpStatus.CREATED).json(authResult.user);
+  }
+
+  async fetchMe(req: Request, res: Response): Promise<void> {
+    const email = req.user?.email;
+
+    if (!email) {
+      throw new AppError(authErrorMessages.UNAUTHORIZED, HttpStatus.UNAUTHORIZED);
+    }
+
+    const authResult = await this._service.fetchMe(email);
+
+    if (!authResult) {
+      throw new AppError(authErrorMessages.USER_NOT_FOUND, HttpStatus.NOTFOUND);
+    }
+
+    const { accessToken, refreshToken } = authResult;
+    this.setAccessAndRefreshTokensToCookie(res, accessToken, refreshToken);
+
+    res.status(HttpStatus.OK).json(authResult.user);
+  }
+
+  private setAccessAndRefreshTokensToCookie(
+    res: Response,
+    accessToken: string,
+    refreshToken: string,
+  ) {
     setCookie(
       res,
       cookieSetting.ACCESS_TOKEN_COOKIE,
-      authResult.accessToken,
+      accessToken,
       cookieSetting.ACCESS_TOKEN_EXPIRES_MS,
     );
     setCookie(
       res,
       cookieSetting.REFRESH_TOKEN_COOKIE,
-      authResult.accessToken,
+      refreshToken,
       cookieSetting.REFRESH_TOKEN_EXPIRES_MS,
     );
-    res.status(HttpStatus.CREATED).json(authResult.user);
   }
 }

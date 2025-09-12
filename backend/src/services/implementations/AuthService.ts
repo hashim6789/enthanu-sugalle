@@ -60,4 +60,23 @@ export class AuthService implements IAuthService {
       user: mapUserToResponseDTO(newUser),
     };
   }
+
+  async fetchMe(email: string): Promise<LoginResponseDTO> {
+    const user = await this._repository.findOne({ email });
+
+    if (!user) {
+      throw new AppError(authErrorMessages.USER_NOT_FOUND, HttpStatus.NOTFOUND);
+    }
+
+    const payload = { sub: user.email, role: user.role };
+
+    const accessToken = generateToken(payload, { expiresIn: '15m' });
+    const refreshToken = generateToken(payload, { expiresIn: '7d' });
+
+    return {
+      accessToken,
+      refreshToken,
+      user: mapUserToResponseDTO(user),
+    };
+  }
 }
