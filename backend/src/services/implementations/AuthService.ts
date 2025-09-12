@@ -1,9 +1,9 @@
 import { IUserRepository } from '@/repositories';
 import { IAuthService } from '../interfaces';
-import { LoginRequestDto, LoginResponseDTO } from '@/dtos';
+import { LoginRequestDto, LoginResponseDTO, mapUserToResponseDTO, SignupRequestDto } from '@/dtos';
 import { AppError } from '@/middlewares';
 import { authErrorMessages, HttpStatus } from '@/constants';
-import { generateToken, verifyPassword } from '@/utils';
+import { generateToken, hashPassword, verifyPassword } from '@/utils';
 
 export class AuthService implements IAuthService {
   // eslint-disable-next-line no-unused-vars
@@ -25,9 +25,39 @@ export class AuthService implements IAuthService {
 
     const accessToken = generateToken(payload, { expiresIn: '15m' });
     const refreshToken = generateToken(payload, { expiresIn: '7d' });
+
     return {
       accessToken,
       refreshToken,
+      user: mapUserToResponseDTO(user),
+    };
+  }
+
+  async signup(credentials: SignupRequestDto): Promise<LoginResponseDTO> {
+    const existingUser = await this._repository.findOne({ email: credentials.email });
+
+    if (existingUser) {
+      throw new AppError(authErrorMessages.EMAIL_ALREADY_EXISTS, HttpStatus.CONFLICT);
+    }
+
+    const hashedPassword = await hashPassword(credentials.password);
+
+    const newUser = await this._repository.create({
+      email: credentials.email,
+      password: hashedPassword,
+      userName: credentials.userName,
+      role: 'user',
+    });
+
+    const payload = { sub: newUser.email, role: newUser.role };
+
+    const accessToken = generateToken(payload, { expiresIn: '15m' });
+    const refreshToken = generateToken(payload, { expiresIn: '7d' });
+
+    return {
+      accessToken,
+      refreshToken,
+      user: mapUserToResponseDTO(newUser),
     };
   }
 }
