@@ -92,9 +92,9 @@ export const useAuthStore = create<AuthState>()(
               isAuthenticated: true,
             });
           } catch (error: unknown) {
-            showErrorToast(
-              getAxiosErrorMessage(error, authMessages.FETCH_ME_ERROR)
-            );
+            // showErrorToast(
+            //   getAxiosErrorMessage(error, authMessages.FETCH_ME_ERROR)
+            // );
             set({
               user: null,
               isAuthenticated: false,

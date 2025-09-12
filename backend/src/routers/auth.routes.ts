@@ -18,5 +18,6 @@ authRouter.get(
   authenticationMiddleware,
   asyncHandler(controller.fetchMe.bind(controller)),
 );
+authRouter.post(authEndpoints.LOGOUT, asyncHandler(controller.logout.bind(controller)));
 
 export { authRouter };

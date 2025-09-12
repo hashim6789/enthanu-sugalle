@@ -2,7 +2,7 @@ import { IAuthService } from '@/services';
 import { IAuthController } from '../interfaces';
 import { Request, Response } from 'express';
 import { loginSchema, signupSchema } from '@/schemas';
-import { setCookie, validateRequest } from '@/utils';
+import { clearCookie, setCookie, validateRequest } from '@/utils';
 import { authErrorMessages, cookieSetting, HttpStatus } from '@/constants';
 import { AppError } from '@/middlewares';
 
@@ -67,6 +67,11 @@ export class AuthController implements IAuthController {
     res.status(HttpStatus.OK).json(authResult.user);
   }
 
+  async logout(req: Request, res: Response): Promise<void> {
+    this.clearAccessAndRefreshTokensFromCookie(res);
+    res.status(HttpStatus.OK).json(true);
+  }
+
   private setAccessAndRefreshTokensToCookie(
     res: Response,
     accessToken: string,
@@ -84,5 +89,10 @@ export class AuthController implements IAuthController {
       refreshToken,
       cookieSetting.REFRESH_TOKEN_EXPIRES_MS,
     );
+  }
+
+  private clearAccessAndRefreshTokensFromCookie(res: Response) {
+    clearCookie(res, cookieSetting.ACCESS_TOKEN_COOKIE);
+    clearCookie(res, cookieSetting.REFRESH_TOKEN_COOKIE);
   }
 }

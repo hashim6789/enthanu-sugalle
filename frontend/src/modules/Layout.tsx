@@ -162,7 +162,7 @@ export default function Layout() {
                 <DropdownMenuLabel>
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">
-                      {user.name}
+                      {user.userName}
                     </p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user.email}
@@ -189,9 +189,12 @@ export default function Layout() {
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                  <Link to="/logout" className="w-full">
+                  <Button
+                    onClick={() => useAuthStore.getState().logout()}
+                    className="w-full"
+                  >
                     Logout
-                  </Link>
+                  </Button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
