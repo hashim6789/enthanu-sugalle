@@ -3,6 +3,7 @@ export interface IUser {
   email: string;
   userName: string;
   role: Role;
+  isBlocked?: boolean;
 }
 
 export type Role = "admin" | "user";
